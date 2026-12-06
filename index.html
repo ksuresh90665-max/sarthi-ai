@@ -73,23 +73,10 @@ body.lsn #mb{background:#ef4444;color:#fff}
     <button class="cb sbtn" onclick="snd()">↑</button>
   </div>
 </footer>
-<script>
+ <script>
 const C=[{c:"en-US",t:"How can I help?",s:"I'm Sarthi, your friendly AI assistant.",p:"Ask anything...",w:"🌐 Web Search",f:"📷 Upload Photo"},{c:"hi-IN",t:"मैं क्या मदद करूँ?",s:"मैं सारथी हूँ, आपका AI दोस्त।",p:"कुछ भी पूछें...",w:"🌐 वेब सर्च",f:"📷 फोटो चुनें"},{c:"pa-IN",t:"ਮੈਂ ਕੀ ਮਦਦ ਕਰਾਂ?",s:"ਮੈਂ ਸਾਰਥੀ ਹਾਂ, ਤੁਹਾਡਾ AI ਦੋਸਤ।",p:"ਕੁਝ ਵੀ ਪੁੱਛੋ...",w:"🌐 ਵੈੱਬ ਸਰਚ",f:"📷 ਫੋਟੋ ਚੁਣੋ"}];
 const CREATOR="Mujhe Samar Patial (समर पटियाल) ne 6 December 2026 ko zero se train aur code karke banaya hai!";
-const DIRECT_FACTS={
-  "prime minister of india":"Narendra Modi is the current Prime Minister of India.",
-  "pm of india":"Narendra Modi is the current Prime Minister of India.",
-  "bharat ke pm":"Narendra Modi Bharat ke vartaman Pradhan Mantri hain.",
-  "bharat ke pradhan mantri":"Narendra Modi Bharat ke vartaman Pradhan Mantri hain.",
-  "president of india":"Droupadi Murmu is the current President of India.",
-  "bharat ke president":"Droupadi Murmu Bharat ki vartaman Rashtrapati hain.",
-  "bharat ke rashtrapati":"Droupadi Murmu Bharat ki vartaman Rashtrapati hain.",
-  "chief minister of punjab":"Bhagwant Mann is the current Chief Minister of Punjab.",
-  "punjab ke cm":"Bhagwant Mann Punjab ke vartaman Mukhyamantri hain.",
-  "capital of india":"New Delhi is the capital of India.",
-  "bharat ki rajdhani":"Nayi Dilli (New Delhi) Bharat ki rajdhani hai.",
-  "suraj ko angrezi":"Suraj ko angrezi mein 'Sun' kehte hain."
-};
+const FACTS={"prime minister of india":"Narendra Modi is the current Prime Minister of India.","pm of india":"Narendra Modi is the current Prime Minister of India.","bharat ke pm":"Narendra Modi Bharat ke vartaman Pradhan Mantri hain.","president of india":"Droupadi Murmu is the current President of India.","bharat ke president":"Droupadi Murmu Bharat ki vartaman Rashtrapati hain.","chief minister of punjab":"Bhagwant Mann is the current Chief Minister of Punjab.","punjab ke cm":"Bhagwant Mann Punjab ke vartaman Mukhyamantri hain.","kursi ko angrezi":"Kursi ko angrezi mein 'Chair' kehte hain.","suraj ko angrezi":"Suraj ko angrezi mein 'Sun' kehte hain."};
 let cl=0,sx=0,rec=null;
 
 function sl(i){cl=i;document.getElementById('lth').style.transform=`translateX(${i*38}px)`;document.getElementById('tt').textContent=C[i].t;document.getElementById('st').textContent=C[i].s;document.getElementById('ui').placeholder=C[i].p;document.getElementById('wb').textContent=C[i].w;document.getElementById('pb').textContent=C[i].f}
@@ -112,14 +99,14 @@ function ab(t,s,sr=[]){
   return d;
 }
 
-function jsonp(url){
-  return new Promise(resolve=>{
-    const cb="cb_"+Math.random().toString(36).slice(2);
-    const sc=document.createElement("script");
-    window[cb]=data=>{delete window[cb];sc.remove();resolve(data)};
-    sc.onerror=()=>{delete window[cb];sc.remove();resolve(null)};
-    sc.src=url+(url.includes("?")?"&":"?")+"callback="+cb;
-    document.body.appendChild(sc);
+function getWiki(url){
+  return new Promise(res=>{
+    let fn="w_"+Date.now()+"_"+Math.floor(Math.random()*999);
+    let s=document.createElement("script");
+    window[fn]=d=>{delete window[fn];s.remove();res(d)};
+    s.onerror=()=>{delete window[fn];s.remove();res(null)};
+    s.src=url+"&callback="+fn;
+    document.body.appendChild(s);
   });
 }
 
@@ -128,33 +115,31 @@ async function smartAsk(q){
   if(ql==="hello"||ql==="hi"||ql==="namaste")return{reply:"Namaste! Main Sarthi hoon, bataiye main aapki kya madad karoon?",icons:[]};
   if(/\b(who made|who created|kisne banaya|kab banaya|kis tarikh|creator|founder|about you)\b/.test(ql))return{reply:CREATOR,icons:[]};
   if(/\b(your name|tumhara naam|who are you|tum kaun)\b/.test(ql))return{reply:"Mera naam Sarthi hai! Main aapka apna AI assistant hoon, jise Samar Patial ne banaya hai.",icons:[]};
-  if(ql.includes("pagal"))return{reply:"Main bilkul theek hoon! Aap jo bhi sawaal poochhenge, main uska sahi jawaab dhoondhne ki poori koshish karunga.",icons:[]};
+
+  // Voice aur Text dono se Maths solve karna (e.g. "10 multiply 21" ya "10 * 21")
+  let mStr=ql.replace(/multiply by|multiply|multiplied by|into|guna/g,'*').replace(/plus|jod/g,'+').replace(/minus|ghata/g,'-').replace(/divided by|divide by|divide/g,'/');
+  let mMatch=mStr.match(/(\d+(?:\.\d+)?)\s*([+\-*/])\s*(\d+(?:\.\d+)?)/);
+  if(mMatch){
+    let a=parseFloat(mMatch[1]),op=mMatch[2],b=parseFloat(mMatch[3]);
+    let ans=op==='*'?a*b:op==='+'?a+b:op==='-'?a-b:(b!==0?a/b:'Infinity');
+    return{reply:`Answer: ${ans}`,icons:[]};
+  }
 
   const icons=["https://google.com","https://google.com"];
-  for(let k in DIRECT_FACTS){
-    if(ql.includes(k))return{reply:DIRECT_FACTS[k],icons};
-  }
-
-  // Math calculation support (e.g. 25*4 or 12+8)
-  if(/^[0-9+\-*/().\s]+$/.test(ql)&&/[+\-*/]/.test(ql)){
-    try{return{reply:`Answer: ${Function('"use strict";return ('+ql+')')()}`,icons:[]}}catch(e){}
-  }
+  for(let k in FACTS){if(ql.includes(k))return{reply:FACTS[k],icons};}
 
   let topic=ql.replace(/^(who is|what is|tell me about|define|explain|who was|what are|bharat ke|kaun hai|abhi|kya hai)\s+(the\s+|a\s+|an\s+)?/i,'').trim()||q;
-
-  const s=await jsonp(`https://wikipedia.org{encodeURIComponent(topic)}&srlimit=1&format=json`);
-  const hits=(s&&s.query&&s.query.search)||[];
+  let d1=await getWiki(`https://wikipedia.org{encodeURIComponent(topic)}&srlimit=1&format=json`);
+  let hits=(d1&&d1.query&&d1.query.search)||[];
   if(hits.length){
-    const p=await jsonp(`https://wikipedia.org{encodeURIComponent(hits[0].title)}&format=json`);
-    if(p&&p.query&&p.query.pages){
-      const pg=Object.values(p.query.pages)[0];
-      if(pg&&pg.extract&&pg.extract.trim())return{reply:pg.extract.trim(),icons};
+    let d2=await getWiki(`https://wikipedia.org{encodeURIComponent(hits[0].title)}&format=json`);
+    if(d2&&d2.query&&d2.query.pages){
+      let pg=Object.values(d2.query.pages)[0];
+      if(pg&&pg.extract)return{reply:pg.extract.trim(),icons};
     }
-    const sn=hits[0].snippet.replace(/<[^>]+>/g,'').trim();
-    if(sn)return{reply:sn+".",icons};
+    return{reply:hits[0].snippet.replace(/<[^>]+>/g,'')+".",icons};
   }
-
-  return{reply:`${topic}: Is vishay par mukhya jaankari upalabdh hai—kripya iska poora naam ya English shabd likhein.`,icons:[]};
+  return{reply:`${topic}: Is vishay ke liye mukhya shabd likh kar poochhein.`,icons:[]};
 }
 
 async function snd(){
@@ -180,3 +165,4 @@ function tv(){
 </script>
 </body>
 </html>
+
