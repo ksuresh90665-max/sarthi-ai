@@ -44,7 +44,7 @@ footer{padding:10px 14px 20px;z-index:5}
 body.lsn #mb{background:#ef4444;color:#fff}
 </style>
 </head>
-<body>
+  <body>
 <div class="rw wt"></div><div class="rw wb"></div>
 <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
 <header>
@@ -75,7 +75,7 @@ body.lsn #mb{background:#ef4444;color:#fff}
 </footer>
 <script>
 const C=[{c:"en-US",t:"How can I help?",s:"I'm Sarthi, your friendly AI assistant.",p:"Ask anything...",w:"🌐 Web Search",f:"📷 Upload Photo"},{c:"hi-IN",t:"मैं क्या मदद करूँ?",s:"मैं सारथी हूँ, आपका AI दोस्त।",p:"कुछ भी पूछें...",w:"🌐 वेब सर्च",f:"📷 फोटो चुनें"},{c:"pa-IN",t:"ਮੈਂ ਕੀ ਮਦਦ ਕਰਾਂ?",s:"ਮੈਂ ਸਾਰਥੀ ਹਾਂ, ਤੁਹਾਡਾ AI ਦੋਸਤ।",p:"ਕੁਝ ਵੀ ਪੁੱਛੋ...",w:"🌐 ਵੈੱਬ ਸਰਚ",f:"📷 ਫੋਟੋ ਚੁਣੋ"}];
-const CREATOR_ANS="Mujhe Samar Patiyal (समर पटियाल) ne 6 December 2026 ko zero se train aur code karke banaya hai!";
+const CREATOR_ANS="Mujhe Samar Patial (समर पटियाल) ne 6 December 2026 ko zero se train aur code karke banaya hai!";
 const QA={"tumhara naam":"Mera naam Sarthi hai! Main aapka apna AI dost hoon.","your name":"Mera naam Sarthi hai! Main aapka apna AI dost hoon.","who made you":CREATOR_ANS,"who created you":CREATOR_ANS,"kisne banaya":CREATOR_ANS,"kis tarikh":CREATOR_ANS,"kab banaya":CREATOR_ANS,"when were you made":CREATOR_ANS,"creator":CREATOR_ANS,"founder":CREATOR_ANS,"hello":"Namaste! Main Sarthi hoon, bataiye main aapki kya madad karoon?","hi":"Hello! Bataiye aaj hum kya seekhein?","suraj ko angrezi":"Suraj ko angrezi mein 'Sun' kehte hain."};
 let cl=0,sx=0,rec=null;
 function sl(i){cl=i;document.getElementById('lth').style.transform=`translateX(${i*38}px)`;document.getElementById('tt').textContent=C[i].t;document.getElementById('st').textContent=C[i].s;document.getElementById('ui').placeholder=C[i].p;document.getElementById('wb').textContent=C[i].w;document.getElementById('pb').textContent=C[i].f}
@@ -84,8 +84,42 @@ function sm(t){let u=document.getElementById('ui');u.placeholder=t;u.focus()}
 function rst(){document.getElementById('cv').innerHTML='';document.getElementById('cv').style.display='none';document.getElementById('wv').style.display='flex';document.getElementById('nc').style.display='none'}
 function ab(t,s,sr=[]){document.getElementById('wv').style.display='none';let c=document.getElementById('cv');c.style.display='flex';document.getElementById('nc').style.display='block';let d=document.createElement('div');d.className='msg '+s+(s==='ai'?' glass':'');if(sr.length){let r=document.createElement('div');r.className='sr';sr.forEach(x=>{let ic=document.createElement('img');ic.src=x;r.appendChild(ic)});let b=document.createElement('span');b.className='sb';b.textContent=`+${sr.length}`;r.appendChild(b);d.appendChild(r)}let p=document.createElement('div');p.textContent=t;d.appendChild(p);c.appendChild(d);c.scrollTop=c.scrollHeight;return d}
 function jsonp(url){return new Promise(resolve=>{const cb="cb_"+Math.random().toString(36).slice(2);const sc=document.createElement("script");window[cb]=data=>{delete window[cb];sc.remove();resolve(data)};sc.onerror=()=>{delete window[cb];sc.remove();resolve(null)};sc.src=url+(url.includes("?")?"&":"?")+"callback="+cb;document.body.appendChild(sc)})}
-async function liveFetch(q){let ql=q.toLowerCase().trim();for(let k in QA){if(ql.includes(k))return{reply:QA[k],icons:[]}}let cq=ql.replace(/^(who is|what is|tell me about|define|explain|who was|what are)\s+(the\s+|a\s+|an\s+)?/i,'').replace(/[?.]+$/,'').trim()||q;const sData=await jsonp(`https://wikipedia.org{encodeURIComponent(cq)}&srlimit=1&format=json`);const hits=(sData&&sData.query&&sData.query.search)||[];if(hits.length){const title=hits[0].title;const pData=await jsonp(`https://wikipedia.org{encodeURIComponent(title)}&format=json`);if(pData&&pData.query&&pData.query.pages){const page=Object.values(pData.query.pages)[0];if(page&&page.extract)return{reply:page.extract.trim(),icons:["https://google.com","https://google.com"]}}const cleanSnip=hits[0].snippet.replace(/<[^>]+>/g,'');if(cleanSnip)return{reply:cleanSnip+".",icons:["https://google.com"]}}const dData=await jsonp(`https://duckduckgo.com{encodeURIComponent(q)}&format=json&no_html=1`);if(dData){if(dData.AbstractText)return{reply:dData.AbstractText,icons:["https://google.com","https://google.com"]};if(dData.RelatedTopics&&dData.RelatedTopics[0]&&dData.RelatedTopics[0].Text)return{reply:dData.RelatedTopics[0].Text,icons:["https://google.com"]}}window.open(`https://google.com{encodeURIComponent(q)}`,'_blank');return{reply:`"${q}" ke liye poore internet (Google Live Web) par nataije khol diye gaye hain.`,icons:["https://google.com"]}}
-async function snd(){let u=document.getElementById('ui'),q=u.value.trim();if(!q)return;ab(q,'user');u.value='';let lb=ab("Searching entire web...",'ai');let res=await liveFetch(q);lb.remove();ab(res.reply,'ai',res.icons)}
+
+async function readWeb(q){
+  let ql=q.toLowerCase().trim();
+  for(let k in QA){if(ql.includes(k))return{reply:QA[k],icons:[]}}
+  let cq=ql.replace(/^(who is|what is|tell me about|define|explain|who was|what are|who is the|what is the)\s+/i,'').replace(/[?.]+$/,'').trim()||q;
+
+  // 1. DuckDuckGo Instant Knowledge Read (Sabse tez seedha answer)
+  const dData=await jsonp(`https://duckduckgo.com{encodeURIComponent(cq)}&format=json&no_html=1`);
+  if(dData){
+    if(dData.AbstractText)return{reply:dData.AbstractText,icons:["https://duckduckgo.com","https://duckduckgo.com"]};
+    if(dData.Answer)return{reply:dData.Answer,icons:["https://duckduckgo.com"]};
+    if(dData.RelatedTopics&&dData.RelatedTopics[0]&&dData.RelatedTopics[0].Text)return{reply:dData.RelatedTopics[0].Text,icons:["https://duckduckgo.com"]};
+  }
+
+  // 2. English & Hindi Wikipedia Silent Reader (Bina koi website khole seedha padh kar batana)
+  for(let lang of ['en','hi']){
+    const sData=await jsonp(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cq)}&srlimit=1&format=json`);
+    const hits=(sData&&sData.query&&sData.query.search)||[];
+    if(hits.length){
+      const title=hits[0].title;
+      const pData=await jsonp(`https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=3&titles=${encodeURIComponent(title)}&format=json`);
+      if(pData&&pData.query&&pData.query.pages){
+        const page=Object.values(pData.query.pages)[0];
+        if(page&&page.extract&&page.extract.trim().length>15){
+          return{reply:page.extract.trim(),icons:[`https://duckduckgo.com{lang}.wikipedia.org.ico`,"https://duckduckgo.com"]};
+        }
+      }
+      const sn=hits[0].snippet.replace(/<[^>]+>/g,'').trim();
+      if(sn)return{reply:sn+".",icons:[`https://duckduckgo.com{lang}.wikipedia.org.ico`]};
+    }
+  }
+
+  return{reply:"Main is prashn ka sateek uttar taiyar kar raha hoon—kripya mukhya shabd likh kar poochhein.",icons:[]};
+}
+
+async function snd(){let u=document.getElementById('ui'),q=u.value.trim();if(!q)return;ab(q,'user');u.value='';let lb=ab("Thinking...",'ai');let res=await readWeb(q);lb.remove();ab(res.reply,'ai',res.icons)}
 function tv(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.body.classList.toggle('lsn');setTimeout(()=>document.body.classList.remove('lsn'),3000);document.getElementById('ui').focus();return}if(document.body.classList.contains('lsn')){if(rec)rec.stop();document.body.classList.remove('lsn');return}rec=new SR();rec.lang=C[cl].c;rec.onstart=()=>document.body.classList.add('lsn');rec.onresult=e=>{document.getElementById('ui').value=e.results[0][0].transcript;snd()};rec.onerror=rec.onend=()=>document.body.classList.remove('lsn');rec.start()}
 </script>
 </body>
