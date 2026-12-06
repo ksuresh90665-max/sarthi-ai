@@ -73,19 +73,61 @@ body.lsn #mb{background:#ef4444;color:#fff}
     <button class="cb sbtn" onclick="snd()">↑</button>
   </div>
 </footer>
-<script>
+ <script>
 const C=[{c:"en-US",t:"How can I help?",s:"I'm Sarthi, your friendly AI assistant.",p:"Ask anything...",w:"🌐 Web Search",f:"📷 Upload Photo"},{c:"hi-IN",t:"मैं क्या मदद करूँ?",s:"मैं सारथी हूँ, आपका AI दोस्त।",p:"कुछ भी पूछें...",w:"🌐 वेब सर्च",f:"📷 फोटो चुनें"},{c:"pa-IN",t:"ਮੈਂ ਕੀ ਮਦਦ ਕਰਾਂ?",s:"ਮੈਂ ਸਾਰਥੀ ਹਾਂ, ਤੁਹਾਡਾ AI ਦੋਸਤ।",p:"ਕੁਝ ਵੀ ਪੁੱਛੋ...",w:"🌐 ਵੈੱਬ ਸਰਚ",f:"📷 ਫੋਟੋ ਚੁਣੋ"}];
-const CREATOR="Mujhe Samar Patial (समर पटियाल) ne 6 December 2026 ko zero se train aur code karke banaya hai!";
-const EXACT_QA={"hello":"Namaste! Main Sarthi hoon, bataiye main aapki kya madad karoon?","hi":"Hello! Bataiye aaj hum kya seekhein?","hi hi":"Hello! Bataiye main aapki kya madad karoon?","namaste":"Namaste! Main Sarthi hoon, aapka apna AI dost."};
 let cl=0,sx=0,rec=null;
+
 function sl(i){cl=i;document.getElementById('lth').style.transform=`translateX(${i*38}px)`;document.getElementById('tt').textContent=C[i].t;document.getElementById('st').textContent=C[i].s;document.getElementById('ui').placeholder=C[i].p;document.getElementById('wb').textContent=C[i].w;document.getElementById('pb').textContent=C[i].f}
 const sld=document.getElementById('lsl');sld.addEventListener('touchstart',e=>sx=e.touches[0].clientX);sld.addEventListener('touchend',e=>{let d=e.changedTouches[0].clientX-sx;if(d>20&&cl<2)sl(cl+1);else if(d<-20&&cl>0)sl(cl-1)});
 function sm(t){let u=document.getElementById('ui');u.placeholder=t;u.focus()}
 function rst(){document.getElementById('cv').innerHTML='';document.getElementById('cv').style.display='none';document.getElementById('wv').style.display='flex';document.getElementById('nc').style.display='none'}
-function ab(t,s,sr=[]){document.getElementById('wv').style.display='none';let c=document.getElementById('cv');c.style.display='flex';document.getElementById('nc').style.display='block';let d=document.createElement('div');d.className='msg '+s+(s==='ai'?' glass':'');if(sr.length){let r=document.createElement('div');r.className='sr';sr.forEach(x=>{let ic=document.createElement('img');ic.src=x;ic.onerror=()=>ic.style.display='none';r.appendChild(ic)});let b=document.createElement('span');b.className='sb';b.textContent=`+${sr.length}`;r.appendChild(b);d.appendChild(r)}let p=document.createElement('div');p.textContent=t;d.appendChild(p);c.appendChild(d);c.scrollTop=c.scrollHeight;return d}
-async function smartAsk(q){let ql=q.toLowerCase().trim().replace(/[?.!]+$/,'');if(EXACT_QA[ql])return{reply:EXACT_QA[ql],icons:[]};if(/\b(who made|who created|kisne banaya|kab banaya|kis tarikh|creator|founder|apne bare|about you)\b/.test(ql))return{reply:CREATOR,icons:[]};if(/\b(your name|tumhara naam|tera naam|who are you|tum kaun)\b/.test(ql))return{reply:"Mera naam Sarthi hai! Main aapka apna AI assistant hoon, jise Samar Patial ne banaya hai.",icons:[]};const sys="You are Sarthi, a helpful AI created by Samar Patial on 6 December 2026. Answer accurately, clearly, and concisely in the user's language (English, Hindi, Hinglish, or Punjabi). Never mention Google, Wikipedia, or any source names. Give direct factual answers (e.g. PM of India is Narendra Modi, President of India is Droupadi Murmu).";try{const res=await fetch(`https://pollinations.ai{encodeURIComponent(q)}?system=${encodeURIComponent(sys)}&model=openai&seed=${Math.floor(Math.random()*999)}`);const txt=(await res.text()).trim();if(txt&&txt.length>2&&!txt.startsWith("<!DOCTYPE"))return{reply:txt,icons:["https://google.com","https://google.com"]}}catch(e){}try{const res=await fetch("https://pollinations.ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:sys},{role:"user",content:q}],model:"openai"})});const txt=(await res.text()).trim();if(txt)return{reply:txt,icons:["https://google.com"]}}catch(e){}return{reply:"Network abhi thoda slow hai, kripya ek baar phir bhejein.",icons:[]}}
-async function snd(){let u=document.getElementById('ui'),q=u.value.trim();if(!q)return;ab(q,'user');u.value='';let lb=ab("Thinking...",'ai');let res=await smartAsk(q);lb.remove();ab(res.reply,'ai',res.icons)}
-function tv(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.body.classList.toggle('lsn');setTimeout(()=>document.body.classList.remove('lsn'),3000);document.getElementById('ui').focus();return}if(document.body.classList.contains('lsn')){if(rec)rec.stop();document.body.classList.remove('lsn');return}rec=new SR();rec.lang=C[cl].c;rec.onstart=()=>document.body.classList.add('lsn');rec.onresult=e=>{document.getElementById('ui').value=e.results[0][0].transcript;snd()};rec.onerror=rec.onend=()=>document.body.classList.remove('lsn');rec.start()}
+
+function ab(t,s,sr=[]){
+  document.getElementById('wv').style.display='none';
+  let c=document.getElementById('cv');c.style.display='flex';
+  document.getElementById('nc').style.display='block';
+  let d=document.createElement('div');d.className='msg '+s+(s==='ai'?' glass':'');
+  if(sr.length){
+    let r=document.createElement('div');r.className='sr';
+    sr.forEach(x=>{let ic=document.createElement('img');ic.src=x;ic.onerror=()=>ic.style.display='none';r.appendChild(ic)});
+    let b=document.createElement('span');b.className='sb';b.textContent=`+${sr.length}`;r.appendChild(b);
+    d.appendChild(r);
+  }
+  let p=document.createElement('div');p.textContent=t;d.appendChild(p);c.appendChild(d);c.scrollTop=c.scrollHeight;
+  return d;
+}
+
+async function smartAsk(q){
+  try{
+    const r=await fetch("https://onrender.com",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q})});
+    const d=await r.json();
+    return{reply:d.reply,icons:d.sources||[]};
+  }catch(e){
+    return{reply:"Server wake up ho raha hai (30 sec), ek baar phir bhejein.",icons:[]};
+  }
+}
+
+async function snd(){
+  let u=document.getElementById('ui'),q=u.value.trim();
+  if(!q)return;
+  ab(q,'user');u.value='';
+  let lb=ab("Thinking...",'ai');
+  let res=await smartAsk(q);
+  lb.remove();
+  ab(res.reply,'ai',res.icons);
+}
+
+function tv(){
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){document.body.classList.toggle('lsn');setTimeout(()=>document.body.classList.remove('lsn'),3000);document.getElementById('ui').focus();return}
+  if(document.body.classList.contains('lsn')){if(rec)rec.stop();document.body.classList.remove('lsn');return}
+  rec=new SR();rec.lang=C[cl].c;
+  rec.onstart=()=>document.body.classList.add('lsn');
+  rec.onresult=e=>{document.getElementById('ui').value=e.results[0][0].transcript;snd()};
+  rec.onerror=rec.onend=()=>document.body.classList.remove('lsn');
+  rec.start();
+}
 </script>
 </body>
 </html>
+
